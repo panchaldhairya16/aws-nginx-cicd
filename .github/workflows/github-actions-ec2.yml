@@ -1,3 +1,4 @@
+
 name: Deploy Website to EC2 (Nginx)
 
 on:
@@ -19,9 +20,10 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REMOTE_HOST: ${{ secrets.HOST_DNS }}
           REMOTE_USER: ${{ secrets.USERNAME }}
-          TARGET: ${{ secrets.TARGET_DIR }}
+          TARGET: /home/ubuntu/website/
+          EXCLUDE: "/.git/, /.github/"
 
-      - name: Execute Commands on EC2
+      - name: Configure Nginx and Deploy Website
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.HOST_DNS }}
@@ -35,6 +37,12 @@ jobs:
             sudo systemctl start nginx
 
             sudo rm -rf /var/www/html/*
-            sudo cp -r /home/ubuntu/website/* /var/www/html/
+
+            sudo cp -r /home/ubuntu/website/. /var/www/html/
+
+            sudo chown -R www-data:www-data /var/www/html
+            sudo chmod -R 755 /var/www/html
 
             sudo systemctl restart nginx
+
+            echo "Website deployed successfully!"
